@@ -1,13 +1,16 @@
 import { useCallback, useRef, type MouseEvent as ReactMouseEvent } from "react";
 import { Group, Rect } from "react-konva";
 import { Html } from "react-konva-utils";
-import type { TableItem } from "../types";
+import type { TableNode } from "../model/types";
+import type { Rect as GeomRect } from "../model/types";
+import { SLIDE_H, SLIDE_W } from "../model/types";
 
 const MIN_COL = 48;
 const MIN_ROW = 24;
 
 type Props = {
-  item: TableItem;
+  item: TableNode;
+  frame: GeomRect;
   selected: boolean;
   editing: boolean;
   stageScale: number;
@@ -17,23 +20,22 @@ type Props = {
     columnWidths?: number[];
     rowHeights?: number[];
   }) => void;
-  onMove: (x: number, y: number) => void;
+  onDragEnd: (x: number, y: number) => void;
 };
 
 function sum(a: number[]): number {
   return a.reduce((x, y) => x + y, 0);
 }
 
-/** Line between column `i` and `i+1` is at x = sum of widths[0..i]. */
 function colLineLeft(columnWidths: number[], i: number): number {
   let s = 0;
-  for (let k = 0; k <= i; k++) s += columnWidths[k];
+  for (let k = 0; k <= i; k++) s += columnWidths[k]!;
   return s;
 }
 
 function rowLineTop(rowHeights: number[], i: number): number {
   let s = 0;
-  for (let k = 0; k <= i; k++) s += rowHeights[k];
+  for (let k = 0; k <= i; k++) s += rowHeights[k]!;
   return s;
 }
 
@@ -53,25 +55,26 @@ function scaleArrayToTotal(
   if (s > t) {
     let over = s - t;
     for (let i = n - 1; i >= 0 && over > 0; i--) {
-      const take = Math.min(over, next[i] - minUnit);
-      next[i] -= take;
+      const take = Math.min(over, next[i]! - minUnit);
+      next[i]! -= take;
       over -= take;
     }
   } else if (s < t) {
-    next[n - 1] += t - s;
+    next[n - 1]! += t - s;
   }
   return next;
 }
 
 export function TableBlock({
   item,
+  frame,
   selected,
   editing,
   stageScale,
   onSelect,
   onChangeCells,
   onUpdateGeometry,
-  onMove,
+  onDragEnd,
 }: Props) {
   const columnWidths = item.columnWidths;
   const rowHeights = item.rowHeights;
@@ -83,9 +86,21 @@ export function TableBlock({
 
   const handleDragEnd = useCallback(
     (e: { target: { x: () => number; y: () => number } }) => {
-      onMove(e.target.x(), e.target.y());
+      onDragEnd(e.target.x(), e.target.y());
     },
-    [onMove],
+    [onDragEnd],
+  );
+
+  const dragBound = useCallback(
+    (pos: { x: number; y: number }) => {
+      const maxX = Math.max(0, SLIDE_W - tableW);
+      const maxY = Math.max(0, SLIDE_H - tableH);
+      return {
+        x: Math.min(Math.max(0, pos.x), maxX),
+        y: Math.min(Math.max(0, pos.y), maxY),
+      };
+    },
+    [tableH, tableW],
   );
 
   const flushCellsFromDom = useCallback(() => {
@@ -195,9 +210,10 @@ export function TableBlock({
 
   return (
     <Group
-      x={item.x}
-      y={item.y}
+      x={frame.x}
+      y={frame.y}
       draggable={!editing}
+      dragBoundFunc={dragBound}
       onDragEnd={handleDragEnd}
       onClick={(e) => {
         e.cancelBubble = true;

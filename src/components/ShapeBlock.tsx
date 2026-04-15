@@ -7,24 +7,39 @@ import {
   RegularPolygon,
   Star,
 } from "react-konva";
-import type { ShapeItem } from "../types";
+import type { ShapeNode } from "../model/types";
+import type { Rect as GeomRect } from "../model/types";
+import { SLIDE_H, SLIDE_W } from "../model/types";
 
 type Props = {
-  item: ShapeItem;
+  item: ShapeNode;
+  frame: GeomRect;
   selected: boolean;
   onSelect: () => void;
-  onMove: (x: number, y: number) => void;
+  onDragEnd: (x: number, y: number) => void;
 };
 
-export function ShapeBlock({ item, selected, onSelect, onMove }: Props) {
+export function ShapeBlock({ item, frame, selected, onSelect, onDragEnd }: Props) {
+  const { width: w, height: h, fill, stroke, strokeWidth } = item;
+
   const handleDragEnd = useCallback(
     (e: { target: { x: () => number; y: () => number } }) => {
-      onMove(e.target.x(), e.target.y());
+      onDragEnd(e.target.x(), e.target.y());
     },
-    [onMove],
+    [onDragEnd],
   );
 
-  const { width: w, height: h, fill, stroke, strokeWidth } = item;
+  const dragBound = useCallback(
+    (pos: { x: number; y: number }) => {
+      const maxX = Math.max(0, SLIDE_W - w);
+      const maxY = Math.max(0, SLIDE_H - h);
+      return {
+        x: Math.min(Math.max(0, pos.x), maxX),
+        y: Math.min(Math.max(0, pos.y), maxY),
+      };
+    },
+    [h, w],
+  );
   const cx = w / 2;
   const cy = h / 2;
   const r = Math.min(w, h) / 2;
@@ -105,9 +120,10 @@ export function ShapeBlock({ item, selected, onSelect, onMove }: Props) {
 
   return (
     <Group
-      x={item.x}
-      y={item.y}
+      x={frame.x}
+      y={frame.y}
       draggable
+      dragBoundFunc={dragBound}
       onDragEnd={handleDragEnd}
       onClick={(e) => {
         e.cancelBubble = true;

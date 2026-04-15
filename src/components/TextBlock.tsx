@@ -6,20 +6,26 @@ import {
 } from "react";
 import { Group, Rect } from "react-konva";
 import { Html } from "react-konva-utils";
-import type { TextItem } from "../types";
+import type { Rect as GeomRect } from "../model/types";
+import type { TextNode } from "../model/types";
+import { SLIDE_H, SLIDE_W } from "../model/types";
+import { htmlToRichDoc, richTextToHtml } from "../model/richTextHtml";
+import type { TextStyleResolved } from "../model/types";
 
 const MIN_W = 120;
 const MIN_H = 48;
 
 type Props = {
-  item: TextItem;
+  item: TextNode;
+  frame: GeomRect;
+  style: TextStyleResolved;
   selected: boolean;
   editing: boolean;
   stageScale: number;
   onSelect: () => void;
-  onChangeHtml: (html: string) => void;
-  onMove: (x: number, y: number) => void;
+  onChangeContent: (doc: TextNode["content"]) => void;
   onResize: (width: number, height: number) => void;
+  onDragEnd: (x: number, y: number) => void;
 };
 
 function focusEnd(el: HTMLElement) {
@@ -37,7 +43,11 @@ function FormatBar() {
   };
   return (
     <div className="format-bar">
-      <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => run("bold")}>
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => run("bold")}
+      >
         Bold
       </button>
       <button
@@ -71,6 +81,27 @@ function FormatBar() {
       <button
         type="button"
         onMouseDown={(e) => e.preventDefault()}
+        onClick={() => run("justifyLeft")}
+      >
+        Left
+      </button>
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => run("justifyCenter")}
+      >
+        Center
+      </button>
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => run("justifyRight")}
+      >
+        Right
+      </button>
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
         onClick={() => run("formatBlock", "p")}
       >
         Paragraph
@@ -81,13 +112,15 @@ function FormatBar() {
 
 export function TextBlock({
   item,
+  frame,
+  style,
   selected,
   editing,
   stageScale,
   onSelect,
-  onChangeHtml,
-  onMove,
+  onChangeContent,
   onResize,
+  onDragEnd,
 }: Props) {
   const editorRef = useRef<HTMLDivElement>(null);
   const wasEditing = useRef(false);
@@ -95,7 +128,7 @@ export function TextBlock({
   useEffect(() => {
     if (editing && editorRef.current) {
       if (!wasEditing.current) {
-        editorRef.current.innerHTML = item.html;
+        editorRef.current.innerHTML = richTextToHtml(item.content);
         requestAnimationFrame(() => {
           if (editorRef.current) {
             editorRef.current.focus();
@@ -105,20 +138,32 @@ export function TextBlock({
       }
     }
     wasEditing.current = editing;
-  }, [editing, item.html, item.id]);
+  }, [editing, item.content, item.id]);
 
   const handleDragEnd = useCallback(
     (e: { target: { x: () => number; y: () => number } }) => {
-      onMove(e.target.x(), e.target.y());
+      onDragEnd(e.target.x(), e.target.y());
     },
-    [onMove],
+    [onDragEnd],
   );
 
-  const syncHtmlFromEditor = useCallback(() => {
+  const dragBound = useCallback(
+    (pos: { x: number; y: number }) => {
+      const maxX = Math.max(0, SLIDE_W - frame.width);
+      const maxY = Math.max(0, SLIDE_H - frame.height);
+      return {
+        x: Math.min(Math.max(0, pos.x), maxX),
+        y: Math.min(Math.max(0, pos.y), maxY),
+      };
+    },
+    [frame.height, frame.width],
+  );
+
+  const syncFromEditor = useCallback(() => {
     if (editorRef.current) {
-      onChangeHtml(editorRef.current.innerHTML);
+      onChangeContent(htmlToRichDoc(editorRef.current.innerHTML));
     }
-  }, [onChangeHtml]);
+  }, [onChangeContent]);
 
   const startResize = useCallback(
     (e: ReactMouseEvent<HTMLDivElement>) => {
@@ -126,8 +171,8 @@ export function TextBlock({
       e.stopPropagation();
       const startX = e.clientX;
       const startY = e.clientY;
-      const startW = item.width;
-      const startH = item.height;
+      const startW = frame.width;
+      const startH = frame.height;
       const scale = stageScale > 0 ? stageScale : 1;
 
       const onMove = (ev: MouseEvent) => {
@@ -145,14 +190,17 @@ export function TextBlock({
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onUp);
     },
-    [item.height, item.width, onResize, stageScale],
+    [frame.height, frame.width, onResize, stageScale],
   );
+
+  const fontCss = `${style.fontSize}px ${style.fontFamily}`;
 
   return (
     <Group
-      x={item.x}
-      y={item.y}
+      x={frame.x}
+      y={frame.y}
       draggable={!editing}
+      dragBoundFunc={dragBound}
       onDragEnd={handleDragEnd}
       onClick={(e) => {
         e.cancelBubble = true;
@@ -160,8 +208,8 @@ export function TextBlock({
       }}
     >
       <Rect
-        width={item.width}
-        height={item.height}
+        width={frame.width}
+        height={frame.height}
         fill="transparent"
         stroke={selected || editing ? "#2563eb" : "transparent"}
         strokeWidth={2}
@@ -176,8 +224,8 @@ export function TextBlock({
       >
         <div
           style={{
-            width: item.width,
-            height: item.height,
+            width: frame.width,
+            height: frame.height,
             position: "relative",
           }}
         >
@@ -188,15 +236,29 @@ export function TextBlock({
               className="rich-text rich-editor"
               contentEditable
               suppressContentEditableWarning
-              onInput={syncHtmlFromEditor}
-              onBlur={syncHtmlFromEditor}
+              onInput={syncFromEditor}
+              onBlur={syncFromEditor}
               onMouseDown={(e) => e.stopPropagation()}
+              style={{
+                font: fontCss,
+                lineHeight: style.lineHeight,
+                color: style.color,
+                background: "#fff",
+              }}
             />
           ) : (
             <div
               className="rich-text rich-preview"
-              style={{ pointerEvents: "none" }}
-              dangerouslySetInnerHTML={{ __html: item.html }}
+              style={{
+                pointerEvents: "none",
+                font: fontCss,
+                lineHeight: style.lineHeight,
+                color: style.color,
+                background: "#fff",
+              }}
+              dangerouslySetInnerHTML={{
+                __html: richTextToHtml(item.content),
+              }}
             />
           )}
           {selected ? (

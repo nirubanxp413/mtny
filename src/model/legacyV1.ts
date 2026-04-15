@@ -1,3 +1,5 @@
+/** v1 on-disk shape (pre-schema) for one-time migration. */
+
 export type BaseItem = {
   id: string;
   x: number;
@@ -11,7 +13,6 @@ export type TextItem = BaseItem & {
   html: string;
 };
 
-/** Row-major cell text; geometry is per-column and per-row (not uniform). */
 export type TableItem = BaseItem & {
   kind: "table";
   rows: number;
@@ -35,6 +36,6 @@ export type ShapeItem = BaseItem & {
 
 export type SlideItem = TextItem | TableItem | ShapeItem;
 
-export function newId(): string {
-  return crypto.randomUUID();
-}
+export type LegacyDeckV1 = {
+  items: SlideItem[];
+};
