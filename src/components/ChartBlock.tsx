@@ -1,19 +1,40 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Group, Line, Rect } from "react-konva";
 import { scaleBand, scaleLinear } from "d3-scale";
 import type { ChartNode } from "../model/types";
 import type { Rect as GeomRect } from "../model/types";
+import { SLIDE_H, SLIDE_W } from "../model/types";
 
 type Props = {
   item: ChartNode;
   frame: GeomRect;
   selected: boolean;
   onSelect: () => void;
+  onDragEnd: (x: number, y: number) => void;
 };
 
-export function ChartBlock({ item, frame, selected, onSelect }: Props) {
+export function ChartBlock({ item, frame, selected, onSelect, onDragEnd }: Props) {
   const w = frame.width;
   const h = frame.height;
+
+  const handleDragEnd = useCallback(
+    (e: { target: { x: () => number; y: () => number } }) => {
+      onDragEnd(e.target.x(), e.target.y());
+    },
+    [onDragEnd],
+  );
+
+  const dragBound = useCallback(
+    (pos: { x: number; y: number }) => {
+      const maxX = Math.max(0, SLIDE_W - w);
+      const maxY = Math.max(0, SLIDE_H - h);
+      return {
+        x: Math.min(Math.max(0, pos.x), maxX),
+        y: Math.min(Math.max(0, pos.y), maxY),
+      };
+    },
+    [h, w],
+  );
   const pad = item.padding;
   const innerW = Math.max(1, w - pad * 2);
   const innerH = Math.max(1, h - pad * 2);
@@ -65,6 +86,9 @@ export function ChartBlock({ item, frame, selected, onSelect }: Props) {
     <Group
       x={frame.x}
       y={frame.y}
+      draggable
+      dragBoundFunc={dragBound}
+      onDragEnd={handleDragEnd}
       onClick={(e) => {
         e.cancelBubble = true;
         onSelect();

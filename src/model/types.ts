@@ -54,6 +54,11 @@ type NodeBase = {
   parentId: string;
   /** Set by the layout engine each run; authoring may omit. */
   frame?: Rect;
+  /**
+   * When set, this node is excluded from parent flex/grid placement and stays
+   * at this rect (slide coordinates). Used for user drag / manual positioning.
+   */
+  pinnedFrame?: Rect;
 };
 
 export type LayoutNode = NodeBase & {

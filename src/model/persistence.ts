@@ -36,6 +36,7 @@ function stripFrames(doc: DocumentModel): DocumentModel {
       nodes: Object.fromEntries(
         Object.entries(s.nodes).map(([id, n]) => {
           const node = n as SlideNode & { frame?: unknown };
+          // Persist pinnedFrame (authoring); omit computed layout frame only.
           const { frame: _f, ...rest } = node;
           return [id, rest as SlideNode];
         }),

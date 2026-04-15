@@ -9,20 +9,37 @@ import {
 } from "react-konva";
 import type { ShapeNode } from "../model/types";
 import type { Rect as GeomRect } from "../model/types";
+import { SLIDE_H, SLIDE_W } from "../model/types";
 
 type Props = {
   item: ShapeNode;
   frame: GeomRect;
   selected: boolean;
   onSelect: () => void;
+  onDragEnd: (x: number, y: number) => void;
 };
 
-export function ShapeBlock({ item, frame, selected, onSelect }: Props) {
-  const handleDragEnd = useCallback(() => {
-    /* position from layout engine */
-  }, []);
-
+export function ShapeBlock({ item, frame, selected, onSelect, onDragEnd }: Props) {
   const { width: w, height: h, fill, stroke, strokeWidth } = item;
+
+  const handleDragEnd = useCallback(
+    (e: { target: { x: () => number; y: () => number } }) => {
+      onDragEnd(e.target.x(), e.target.y());
+    },
+    [onDragEnd],
+  );
+
+  const dragBound = useCallback(
+    (pos: { x: number; y: number }) => {
+      const maxX = Math.max(0, SLIDE_W - w);
+      const maxY = Math.max(0, SLIDE_H - h);
+      return {
+        x: Math.min(Math.max(0, pos.x), maxX),
+        y: Math.min(Math.max(0, pos.y), maxY),
+      };
+    },
+    [h, w],
+  );
   const cx = w / 2;
   const cy = h / 2;
   const r = Math.min(w, h) / 2;
@@ -105,7 +122,8 @@ export function ShapeBlock({ item, frame, selected, onSelect }: Props) {
     <Group
       x={frame.x}
       y={frame.y}
-      draggable={false}
+      draggable
+      dragBoundFunc={dragBound}
       onDragEnd={handleDragEnd}
       onClick={(e) => {
         e.cancelBubble = true;

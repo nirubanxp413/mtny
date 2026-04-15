@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 import { Layer, Rect, Stage } from "react-konva";
-import { layoutDocument } from "../model/layoutEngine";
+import { layoutDocument, layoutSlide } from "../model/layoutEngine";
 import {
   createChartNode,
   createShapeNode,
@@ -91,6 +91,109 @@ export function SlideEditor() {
           return {
             ...s,
             nodes: { ...s.nodes, [nodeId]: { ...cur, ...patch } as SlideNode },
+          };
+        });
+        return { ...d, slides };
+      });
+    },
+    [],
+  );
+
+  /** Pin node at (x,y) after drag; dimensions stay from model + layout. */
+  const commitPinnedPosition = useCallback(
+    (slideId: string, nodeId: string, x: number, y: number) => {
+      setDoc((d) => {
+        const slides = d.slides.map((s) => {
+          if (s.id !== slideId) return s;
+          const cur = s.nodes[nodeId];
+          if (!cur || cur.kind === "layout") return s;
+          const fr = layoutSlide(s, d).nodes[nodeId]?.frame;
+          if (!fr) return s;
+          return {
+            ...s,
+            nodes: {
+              ...s.nodes,
+              [nodeId]: {
+                ...cur,
+                pinnedFrame: { x, y, width: fr.width, height: fr.height },
+              } as SlideNode,
+            },
+          };
+        });
+        return { ...d, slides };
+      });
+    },
+    [],
+  );
+
+  const commitPinnedResizeText = useCallback(
+    (slideId: string, nodeId: string, width: number, height: number) => {
+      setDoc((d) => {
+        const slides = d.slides.map((s) => {
+          if (s.id !== slideId) return s;
+          const cur = s.nodes[nodeId];
+          if (!cur || cur.kind !== "text") return s;
+          const merged = { ...cur, width, height } as SlideNode;
+          const slideTmp = {
+            ...s,
+            nodes: { ...s.nodes, [nodeId]: merged },
+          };
+          const fr = layoutSlide(slideTmp, d).nodes[nodeId]?.frame;
+          if (!fr) return s;
+          return {
+            ...s,
+            nodes: {
+              ...s.nodes,
+              [nodeId]: {
+                ...merged,
+                pinnedFrame: {
+                  x: fr.x,
+                  y: fr.y,
+                  width: fr.width,
+                  height: fr.height,
+                },
+              },
+            },
+          };
+        });
+        return { ...d, slides };
+      });
+    },
+    [],
+  );
+
+  const commitPinnedResizeTable = useCallback(
+    (
+      slideId: string,
+      nodeId: string,
+      patch: { columnWidths?: number[]; rowHeights?: number[] },
+    ) => {
+      setDoc((d) => {
+        const slides = d.slides.map((s) => {
+          if (s.id !== slideId) return s;
+          const cur = s.nodes[nodeId];
+          if (!cur || cur.kind !== "table") return s;
+          const merged = { ...cur, ...patch } as SlideNode;
+          const slideTmp = {
+            ...s,
+            nodes: { ...s.nodes, [nodeId]: merged },
+          };
+          const fr = layoutSlide(slideTmp, d).nodes[nodeId]?.frame;
+          if (!fr) return s;
+          return {
+            ...s,
+            nodes: {
+              ...s.nodes,
+              [nodeId]: {
+                ...merged,
+                pinnedFrame: {
+                  x: fr.x,
+                  y: fr.y,
+                  width: fr.width,
+                  height: fr.height,
+                },
+              },
+            },
           };
         });
         return { ...d, slides };
@@ -323,7 +426,15 @@ export function SlideEditor() {
                         updateNode(activeSlide.id, item.id, { content })
                       }
                       onResize={(width, height) =>
-                        updateNode(activeSlide.id, item.id, { width, height })
+                        commitPinnedResizeText(
+                          activeSlide.id,
+                          item.id,
+                          width,
+                          height,
+                        )
+                      }
+                      onDragEnd={(x, y) =>
+                        commitPinnedPosition(activeSlide.id, item.id, x, y)
                       }
                     />
                   );
@@ -344,9 +455,12 @@ export function SlideEditor() {
                         updateNode(activeSlide.id, item.id, { cells })
                       }
                       onUpdateGeometry={(patch) =>
-                        updateNode(activeSlide.id, item.id, patch)
+                        commitPinnedResizeTable(activeSlide.id, item.id, patch)
                       }
                       stageScale={scale}
+                      onDragEnd={(x, y) =>
+                        commitPinnedPosition(activeSlide.id, item.id, x, y)
+                      }
                     />
                   );
                 }
@@ -361,6 +475,9 @@ export function SlideEditor() {
                         setSelectedId(item.id);
                         setEditingId(null);
                       }}
+                      onDragEnd={(x, y) =>
+                        commitPinnedPosition(activeSlide.id, item.id, x, y)
+                      }
                     />
                   );
                 }
@@ -375,6 +492,9 @@ export function SlideEditor() {
                         setSelectedId(item.id);
                         setEditingId(null);
                       }}
+                      onDragEnd={(x, y) =>
+                        commitPinnedPosition(activeSlide.id, item.id, x, y)
+                      }
                     />
                   );
                 }

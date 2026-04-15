@@ -4,11 +4,40 @@ import type {
   DocumentModel,
   LayoutNode,
   LayoutSpec,
+  Rect,
   Slide,
   SlideNode,
+  TableNode,
   TenantStyleOverrides,
 } from "./types";
 import { SLIDE_W, SLIDE_H } from "./types";
+
+function sumWidths(n: TableNode): number {
+  return n.columnWidths.reduce((a, b) => a + b, 0);
+}
+
+function sumHeights(n: TableNode): number {
+  return n.rowHeights.reduce((a, b) => a + b, 0);
+}
+
+/** Resolved frame for a pinned node (dimensions follow model, not stored pin size). */
+export function frameForPinnedNode(node: Exclude<SlideNode, LayoutNode>): Rect {
+  const pf = node.pinnedFrame!;
+  switch (node.kind) {
+    case "text":
+      return { x: pf.x, y: pf.y, width: node.width, height: node.height };
+    case "table":
+      return {
+        x: pf.x,
+        y: pf.y,
+        width: sumWidths(node),
+        height: sumHeights(node),
+      };
+    case "shape":
+    case "chart":
+      return { x: pf.x, y: pf.y, width: node.width, height: node.height };
+  }
+}
 
 type Size = { w: number; h: number };
 
@@ -237,16 +266,34 @@ export function layoutSlide(
       .map((id) => nextNodes[id])
       .filter(Boolean) as SlideNode[];
 
-    const sizes = children.map((ch) => intrinsicSize(ch, tenant));
+    const flexChildren = children.filter((ch) => !ch.pinnedFrame);
+    const sizes = flexChildren.map((ch) => intrinsicSize(ch, tenant));
 
     let rel: Map<string, { x: number; y: number; w: number; h: number }>;
     if (spec.mode === "flex") {
-      rel = layoutFlex(spec, innerW, innerH, children, sizes);
+      rel = layoutFlex(spec, innerW, innerH, flexChildren, sizes);
     } else {
-      rel = layoutGrid(spec, innerW, innerH, children, sizes);
+      rel = layoutGrid(spec, innerW, innerH, flexChildren, sizes);
     }
 
     for (const ch of children) {
+      if (ch.pinnedFrame) {
+        const fr =
+          ch.kind === "layout"
+            ? {
+                x: ch.x,
+                y: ch.y,
+                width: ch.width,
+                height: ch.height,
+              }
+            : frameForPinnedNode(ch);
+        const updated = { ...ch, frame: fr } as SlideNode;
+        nextNodes[ch.id] = updated;
+        if (ch.kind === "layout") {
+          place(ch.id, fr.x, fr.y, fr.width, fr.height);
+        }
+        continue;
+      }
       const r = rel.get(ch.id);
       if (!r) continue;
       const fx = originX + pad + r.x;

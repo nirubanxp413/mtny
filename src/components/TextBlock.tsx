@@ -8,6 +8,7 @@ import { Group, Rect } from "react-konva";
 import { Html } from "react-konva-utils";
 import type { Rect as GeomRect } from "../model/types";
 import type { TextNode } from "../model/types";
+import { SLIDE_H, SLIDE_W } from "../model/types";
 import { htmlToRichDoc, richTextToHtml } from "../model/richTextHtml";
 import type { TextStyleResolved } from "../model/types";
 
@@ -24,6 +25,7 @@ type Props = {
   onSelect: () => void;
   onChangeContent: (doc: TextNode["content"]) => void;
   onResize: (width: number, height: number) => void;
+  onDragEnd: (x: number, y: number) => void;
 };
 
 function focusEnd(el: HTMLElement) {
@@ -118,6 +120,7 @@ export function TextBlock({
   onSelect,
   onChangeContent,
   onResize,
+  onDragEnd,
 }: Props) {
   const editorRef = useRef<HTMLDivElement>(null);
   const wasEditing = useRef(false);
@@ -137,9 +140,24 @@ export function TextBlock({
     wasEditing.current = editing;
   }, [editing, item.content, item.id]);
 
-  const handleDragEnd = useCallback(() => {
-    /* position from layout engine */
-  }, []);
+  const handleDragEnd = useCallback(
+    (e: { target: { x: () => number; y: () => number } }) => {
+      onDragEnd(e.target.x(), e.target.y());
+    },
+    [onDragEnd],
+  );
+
+  const dragBound = useCallback(
+    (pos: { x: number; y: number }) => {
+      const maxX = Math.max(0, SLIDE_W - frame.width);
+      const maxY = Math.max(0, SLIDE_H - frame.height);
+      return {
+        x: Math.min(Math.max(0, pos.x), maxX),
+        y: Math.min(Math.max(0, pos.y), maxY),
+      };
+    },
+    [frame.height, frame.width],
+  );
 
   const syncFromEditor = useCallback(() => {
     if (editorRef.current) {
@@ -181,7 +199,8 @@ export function TextBlock({
     <Group
       x={frame.x}
       y={frame.y}
-      draggable={false}
+      draggable={!editing}
+      dragBoundFunc={dragBound}
       onDragEnd={handleDragEnd}
       onClick={(e) => {
         e.cancelBubble = true;

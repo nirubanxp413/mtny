@@ -3,6 +3,7 @@ import { Group, Rect } from "react-konva";
 import { Html } from "react-konva-utils";
 import type { TableNode } from "../model/types";
 import type { Rect as GeomRect } from "../model/types";
+import { SLIDE_H, SLIDE_W } from "../model/types";
 
 const MIN_COL = 48;
 const MIN_ROW = 24;
@@ -19,6 +20,7 @@ type Props = {
     columnWidths?: number[];
     rowHeights?: number[];
   }) => void;
+  onDragEnd: (x: number, y: number) => void;
 };
 
 function sum(a: number[]): number {
@@ -72,6 +74,7 @@ export function TableBlock({
   onSelect,
   onChangeCells,
   onUpdateGeometry,
+  onDragEnd,
 }: Props) {
   const columnWidths = item.columnWidths;
   const rowHeights = item.rowHeights;
@@ -81,9 +84,24 @@ export function TableBlock({
 
   const scale = stageScale > 0 ? stageScale : 1;
 
-  const handleDragEnd = useCallback(() => {
-    /* position from layout engine */
-  }, []);
+  const handleDragEnd = useCallback(
+    (e: { target: { x: () => number; y: () => number } }) => {
+      onDragEnd(e.target.x(), e.target.y());
+    },
+    [onDragEnd],
+  );
+
+  const dragBound = useCallback(
+    (pos: { x: number; y: number }) => {
+      const maxX = Math.max(0, SLIDE_W - tableW);
+      const maxY = Math.max(0, SLIDE_H - tableH);
+      return {
+        x: Math.min(Math.max(0, pos.x), maxX),
+        y: Math.min(Math.max(0, pos.y), maxY),
+      };
+    },
+    [tableH, tableW],
+  );
 
   const flushCellsFromDom = useCallback(() => {
     const tbody = tbodyRef.current;
@@ -194,7 +212,8 @@ export function TableBlock({
     <Group
       x={frame.x}
       y={frame.y}
-      draggable={false}
+      draggable={!editing}
+      dragBoundFunc={dragBound}
       onDragEnd={handleDragEnd}
       onClick={(e) => {
         e.cancelBubble = true;
