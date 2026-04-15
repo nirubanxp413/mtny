@@ -1,0 +1,262 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell,
+    "Noto Sans", sans-serif;
+  background: #0f1115;
+  color: #e8eaed;
+}
+
+.slide-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 16px;
+  gap: 12px;
+}
+
+.slide-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.slide-toolbar__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b919d;
+  margin-right: 4px;
+}
+
+.slide-toolbar button {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #2a2f3a;
+  background: #1a1e26;
+  color: #e8eaed;
+  cursor: pointer;
+}
+
+.slide-toolbar button:hover {
+  background: #242a35;
+  border-color: #3d4654;
+}
+
+.slide-toolbar button:active {
+  transform: translateY(1px);
+}
+
+.slide-stage-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.slide-stage-inner {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  border: 1px solid #2a2f3a;
+}
+
+/* Shared by preview + editor so text lines up with the Konva rect (no extra padding/box on edit). */
+.rich-text {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  outline: none;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #111827;
+  background: #fff;
+  cursor: text;
+}
+
+.rich-text:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.rich-text p {
+  margin: 0 0 0.35em;
+}
+
+.rich-text p:first-child {
+  margin-top: 0;
+}
+
+.rich-text ul,
+.rich-text ol {
+  margin: 0.35em 0;
+  padding-left: 1.4em;
+}
+
+.format-bar {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 2;
+  max-width: 100%;
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #1a1e26;
+  border: 1px solid #2a2f3a;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  flex-wrap: wrap;
+}
+
+.format-bar button {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #2a2f3a;
+  background: #242a35;
+  color: #e8eaed;
+  cursor: pointer;
+}
+
+.format-bar button:hover {
+  background: #2f3644;
+}
+
+/* Inside the box so parent overflow on the stage does not clip it */
+.text-resize-handle {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  background: #2563eb;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  cursor: nwse-resize;
+  z-index: 4;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+}
+
+.text-resize-handle:active {
+  background: #1d4ed8;
+}
+
+.table-html-root {
+  position: relative;
+}
+
+.slide-table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 14px;
+  background: #fff;
+  color: #111827;
+}
+
+.slide-table td {
+  border: 1px solid #cbd5e1;
+  padding: 4px 6px;
+  vertical-align: top;
+  box-sizing: border-box;
+}
+
+.slide-table td[contenteditable="true"] {
+  outline: none;
+}
+
+.slide-table td:focus {
+  box-shadow: inset 0 0 0 2px #3b82f6;
+}
+
+.table-resize-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.table-resize-layer > * {
+  pointer-events: auto;
+}
+
+.table-resize-col {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  background: transparent;
+}
+
+.table-resize-col:hover {
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.table-resize-row {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  cursor: ns-resize;
+  background: transparent;
+}
+
+.table-resize-row:hover {
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.table-resize-edge {
+  position: absolute;
+  background: transparent;
+}
+
+.table-resize-edge--east {
+  top: 0;
+  right: -6px;
+  width: 12px;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+.table-resize-edge--east:hover {
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.table-resize-edge--south {
+  left: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 12px;
+  cursor: ns-resize;
+}
+
+.table-resize-edge--south:hover {
+  background: rgba(37, 99, 235, 0.1);
+}
