@@ -7,22 +7,20 @@ import {
   RegularPolygon,
   Star,
 } from "react-konva";
-import type { ShapeItem } from "../types";
+import type { ShapeNode } from "../model/types";
+import type { Rect as GeomRect } from "../model/types";
 
 type Props = {
-  item: ShapeItem;
+  item: ShapeNode;
+  frame: GeomRect;
   selected: boolean;
   onSelect: () => void;
-  onMove: (x: number, y: number) => void;
 };
 
-export function ShapeBlock({ item, selected, onSelect, onMove }: Props) {
-  const handleDragEnd = useCallback(
-    (e: { target: { x: () => number; y: () => number } }) => {
-      onMove(e.target.x(), e.target.y());
-    },
-    [onMove],
-  );
+export function ShapeBlock({ item, frame, selected, onSelect }: Props) {
+  const handleDragEnd = useCallback(() => {
+    /* position from layout engine */
+  }, []);
 
   const { width: w, height: h, fill, stroke, strokeWidth } = item;
   const cx = w / 2;
@@ -105,9 +103,9 @@ export function ShapeBlock({ item, selected, onSelect, onMove }: Props) {
 
   return (
     <Group
-      x={item.x}
-      y={item.y}
-      draggable
+      x={frame.x}
+      y={frame.y}
+      draggable={false}
       onDragEnd={handleDragEnd}
       onClick={(e) => {
         e.cancelBubble = true;

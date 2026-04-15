@@ -8,8 +8,8 @@ export default function App() {
           Konva slide editor
         </h1>
         <p style={{ margin: "6px 0 0", fontSize: 14, color: "#8b919d" }}>
-          16:9 canvas — add text (rich, lists), tables, and shapes. Click an
-          object to edit text; drag to move.
+          Structured rich text, flex layout engine, D3 charts, local persistence.
+          Cmd/Ctrl+D duplicates the selected object.
         </p>
       </header>
       <SlideEditor />
