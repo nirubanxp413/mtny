@@ -7,6 +7,7 @@ import {
   createEmbed,
   createShape,
   createStack,
+  createGrid,
   createSvg,
   createTable,
   createText,
@@ -186,6 +187,9 @@ export function MtnyEditor() {
         </button>
         <button type="button" onClick={() => addObject(createStack())}>
           Stack
+        </button>
+        <button type="button" data-testid="add-grid" onClick={() => addObject(createGrid())}>
+          Grid
         </button>
         <button type="button" onClick={() => addObject(createSvg())}>
           SVG

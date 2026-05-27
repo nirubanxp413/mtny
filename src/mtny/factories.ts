@@ -4,6 +4,7 @@ import type {
   MtnyObject,
   ShapeObject,
   StackObject,
+  GridObject,
   SvgObject,
   TableObject,
   TextObject,
@@ -93,6 +94,31 @@ export function createStack(partial?: Partial<StackObject>): StackObject {
   };
 }
 
+export function createGrid(partial?: Partial<GridObject>): GridObject {
+  return {
+    kind: "grid",
+    id: newId(),
+    x: 960,
+    y: 420,
+    width: 520,
+    height: 360,
+    rotation: 0,
+    zIndex: 4,
+    columns: 3,
+    gap: 14,
+    padding: 24,
+    childHtml: [
+      "<p><strong>1</strong></p>",
+      "<p><strong>2</strong></p>",
+      "<p><strong>3</strong></p>",
+      "<p><strong>4</strong></p>",
+      "<p><strong>5</strong></p>",
+      "<p><strong>6</strong></p>",
+    ],
+    ...partial,
+  };
+}
+
 export function createSvg(partial?: Partial<SvgObject>): SvgObject {
   return {
     kind: "svg",
@@ -153,6 +179,7 @@ export function defaultScene(): MtnyObject[] {
     createTable(),
     createShape(),
     createStack(),
+    createGrid(),
     createSvg(),
     createChart(),
     createEmbed("p5", { x: 1520, y: 420 }),

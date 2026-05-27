@@ -6,6 +6,7 @@ export type ObjectKind =
   | "table"
   | "shape"
   | "stack"
+  | "grid"
   | "svg"
   | "chart"
   | "embed";
@@ -58,6 +59,14 @@ export type StackObject = BaseObject & {
   childHtml: string[];
 };
 
+export type GridObject = BaseObject & {
+  kind: "grid";
+  columns: number;
+  gap: number;
+  padding: number;
+  childHtml: string[];
+};
+
 export type SvgObject = BaseObject & {
   kind: "svg";
   markup: string;
@@ -81,6 +90,7 @@ export type MtnyObject =
   | TableObject
   | ShapeObject
   | StackObject
+  | GridObject
   | SvgObject
   | ChartObject
   | EmbedObject;

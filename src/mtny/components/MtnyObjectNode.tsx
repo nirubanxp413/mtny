@@ -382,25 +382,64 @@ export function MtnyObjectNode({
   } else if (obj.kind === "stack") {
     content = (
       <div
-        className="mtny-stack"
+        className="mtny-layout mtny-stack"
         style={{
           width: obj.width,
           height: obj.height,
-          display: "flex",
-          flexDirection: obj.flow,
-          gap: obj.gap,
           padding: obj.padding,
-          alignItems: obj.align,
-          justifyContent: obj.justify,
+          ["--mtny-gap" as string]: `${obj.gap}px`,
         }}
       >
-        {obj.childHtml.map((html, i) => (
-          <div
-            key={i}
-            className="mtny-stack-item"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        ))}
+        <span className="mtny-layout__pad-label">padding {obj.padding}px</span>
+        <div
+          className="mtny-stack__flow"
+          style={{
+            display: "flex",
+            flexDirection: obj.flow,
+            gap: obj.gap,
+            alignItems: obj.align,
+            justifyContent: obj.justify,
+          }}
+        >
+          {obj.childHtml.map((html, i) => (
+            <div
+              key={i}
+              className="mtny-stack-item"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  } else if (obj.kind === "grid") {
+    content = (
+      <div
+        className="mtny-layout mtny-grid"
+        style={{
+          width: obj.width,
+          height: obj.height,
+          padding: obj.padding,
+          ["--mtny-gap" as string]: `${obj.gap}px`,
+          ["--mtny-cols" as string]: String(obj.columns),
+        }}
+      >
+        <span className="mtny-layout__pad-label">padding {obj.padding}px</span>
+        <div
+          className="mtny-grid__cells"
+          style={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${obj.columns}, minmax(0, 1fr))`,
+            gap: obj.gap,
+          }}
+        >
+          {obj.childHtml.map((html, i) => (
+            <div
+              key={i}
+              className="mtny-grid-item"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          ))}
+        </div>
       </div>
     );
   } else if (obj.kind === "svg") {
