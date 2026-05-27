@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CanvasHTMLAttributes } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { bindCanvasResize, paintSlide, type PaintContext } from "./canvasEngine";
 import { MtnyObjectNode } from "./components/MtnyObjectNode";
@@ -53,6 +53,7 @@ export function MtnyEditor() {
     const wrap = wrapRef.current;
     if (!canvas || !wrap || !supported) return;
 
+    canvas.setAttribute("layoutsubtree", "");
     canvas.layoutsubtree = true;
     const ctx = canvas.getContext("2d");
     if (!ctx?.drawElementImage) return;
@@ -168,19 +169,19 @@ export function MtnyEditor() {
 
   return (
     <>
-      <div className="mtny-banner">
+      <div className="mtny-banner" data-testid="mtny-banner">
         <strong>mtny POC</strong> — HTML-in-Canvas · {SLIDE_W}×{SLIDE_H} · Chromium only
       </div>
 
       <div className="slide-toolbar mtny-toolbar">
         <span className="slide-toolbar__label">Add</span>
-        <button type="button" onClick={() => addObject(createText())}>
+        <button type="button" data-testid="add-text" onClick={() => addObject(createText())}>
           Text
         </button>
-        <button type="button" onClick={() => addObject(createTable())}>
+        <button type="button" data-testid="add-table" onClick={() => addObject(createTable())}>
           Table
         </button>
-        <button type="button" onClick={() => addObject(createShape())}>
+        <button type="button" data-testid="add-shape" onClick={() => addObject(createShape())}>
           Shape
         </button>
         <button type="button" onClick={() => addObject(createStack())}>
@@ -189,10 +190,10 @@ export function MtnyEditor() {
         <button type="button" onClick={() => addObject(createSvg())}>
           SVG
         </button>
-        <button type="button" onClick={() => addObject(createChart())}>
+        <button type="button" data-testid="add-chart" onClick={() => addObject(createChart())}>
           Chart
         </button>
-        <button type="button" onClick={() => addObject(createEmbed("p5"))}>
+        <button type="button" data-testid="add-p5" onClick={() => addObject(createEmbed("p5"))}>
           p5 embed
         </button>
         <button type="button" onClick={() => addObject(createEmbed("three"))}>
@@ -209,7 +210,7 @@ export function MtnyEditor() {
 
       <div
         ref={wrapRef}
-        className="mtny-stage-wrap"
+        className="mtny-stage-wrap" data-testid="mtny-stage"
         onMouseDown={() => {
           setSelectedId(null);
           setEditingId(null);
@@ -217,10 +218,9 @@ export function MtnyEditor() {
       >
         <canvas
           ref={canvasRef}
-          className="mtny-canvas"
+          className="mtny-canvas" data-testid="mtny-canvas"
           width={SLIDE_W}
           height={SLIDE_H}
-          {...({ layoutsubtree: true } as CanvasHTMLAttributes<HTMLCanvasElement>)}
           onMouseDown={(e) => {
             if (e.target === canvasRef.current) {
               setSelectedId(null);

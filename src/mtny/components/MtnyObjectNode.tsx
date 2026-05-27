@@ -474,12 +474,12 @@ export function MtnyObjectNode({
       {selected && !editing ? (
         <>
           <div
-            className="mtny-chrome mtny-chrome--drag"
+            className="mtny-chrome mtny-chrome--drag" data-testid="mtny-drag-handle"
             title="Drag"
             onMouseDown={startDrag}
           />
           <div
-            className="mtny-chrome mtny-chrome--resize"
+            className="mtny-chrome mtny-chrome--resize" data-testid="mtny-resize-handle"
             title="Resize"
             onMouseDown={(e) => startResize(e, "box")}
           />
