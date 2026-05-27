@@ -1,0 +1,353 @@
+.mtny-banner {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #1e3a5f;
+  border: 1px solid #2563eb;
+  color: #dbeafe;
+}
+
+.mtny-banner a {
+  color: #93c5fd;
+}
+
+.mtny-toolbar {
+  margin-top: 4px;
+}
+
+.mtny-stage-wrap {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 1280px);
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  flex: 1;
+  min-height: 320px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  border: 1px solid #2a2f3a;
+  background: #0b0f14;
+}
+
+.mtny-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+}
+
+.mtny-object {
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.mtny-object--selected {
+  outline: none;
+}
+
+.mtny-chrome {
+  position: absolute;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.mtny-chrome--drag {
+  left: 0;
+  top: -28px;
+  width: 100%;
+  height: 24px;
+  background: rgba(37, 99, 235, 0.15);
+  border: 1px dashed #2563eb;
+  border-radius: 4px;
+  cursor: grab;
+}
+
+.mtny-chrome--drag:active {
+  cursor: grabbing;
+}
+
+.mtny-chrome--resize {
+  right: -4px;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  background: #2563eb;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  cursor: nwse-resize;
+}
+
+.mtny-chrome--rotate {
+  left: 50%;
+  top: -36px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: #7c3aed;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: grab;
+}
+
+.mtny-rich {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  outline: none;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #111827;
+  background: #fff;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.mtny-rich--edit {
+  cursor: text;
+}
+
+.mtny-text-wrap {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.mtny-format-bar {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #1a1e26;
+  border: 1px solid #2a2f3a;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.mtny-format-bar button {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #2a2f3a;
+  background: #242a35;
+  color: #e8eaed;
+  cursor: pointer;
+}
+
+.mtny-table-root {
+  position: relative;
+}
+
+.mtny-table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  background: #fff;
+  color: #111827;
+}
+
+.mtny-table td {
+  border: 1px solid #cbd5e1;
+  padding: 4px 8px;
+  vertical-align: top;
+  box-sizing: border-box;
+}
+
+.mtny-table td:focus {
+  box-shadow: inset 0 0 0 2px #3b82f6;
+  outline: none;
+}
+
+.mtny-table-resize-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.mtny-table-resize-layer > * {
+  pointer-events: auto;
+}
+
+.mtny-table-resize-col {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+}
+
+.mtny-table-resize-row {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.mtny-table-resize-edge {
+  position: absolute;
+  background: transparent;
+}
+
+.mtny-table-resize-edge--east {
+  top: 0;
+  right: -6px;
+  width: 12px;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+.mtny-table-resize-edge--south {
+  left: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 12px;
+  cursor: ns-resize;
+}
+
+.mtny-shape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.mtny-shape-label {
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+}
+
+.mtny-stack {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+.mtny-stack-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.mtny-svg-host {
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mtny-chart {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e2e8f0;
+}
+
+.mtny-chart__title {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 12px;
+  color: #0f172a;
+}
+
+.mtny-chart__bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  min-height: 0;
+}
+
+.mtny-chart__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.mtny-chart__bar {
+  width: 100%;
+  max-width: 48px;
+  border-radius: 6px 6px 0 0;
+  min-height: 4px;
+}
+
+.mtny-chart__label {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.mtny-chart__val {
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.mtny-embed-host {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mtny-unsupported {
+  padding: 24px;
+  max-width: 560px;
+  background: #1a1e26;
+  border: 1px solid #3d4654;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.mtny-unsupported code {
+  background: #0f1115;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.mtny-hint {
+  font-size: 13px;
+  color: #8b919d;
+  margin: 0;
+  max-width: 1280px;
+}
+
+.mtny-view-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.mtny-view-tabs button {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #2a2f3a;
+  background: #1a1e26;
+  color: #e8eaed;
+  cursor: pointer;
+}
+
+.mtny-view-tabs button[aria-pressed="true"] {
+  background: #2563eb;
+  border-color: #3b82f6;
+}
